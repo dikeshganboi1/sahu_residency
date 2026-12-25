@@ -39,6 +39,13 @@ import {
 } from "../admin-actions";
 import type { AdminExpense } from "../admin-queries";
 
+const EXPENSE_METHOD_LABELS: Record<string, string> = {
+  cash: "Cash",
+  upi: "UPI",
+  bank_transfer: "Bank Transfer",
+  other: "Other",
+};
+
 export function AdminExpensesManager({
   expenses,
   categories,
@@ -64,6 +71,22 @@ export function AdminExpensesManager({
   const [roomId, setRoomId] = useState("NONE");
   const [description, setDescription] = useState("");
   const [error, setError] = useState<string | null>(null);
+
+  const selectedRoomFilter = rooms.find((r) => r.id === roomFilter);
+  const selectedRoomFilterLabel =
+    roomFilter === "ALL"
+      ? "All Rooms"
+      : selectedRoomFilter
+        ? `Room ${selectedRoomFilter.roomNumber}`
+        : "All Rooms";
+
+  const selectedExpenseRoom = rooms.find((r) => r.id === roomId);
+  const selectedExpenseRoomLabel =
+    roomId === "NONE"
+      ? "Property-Wide / General"
+      : selectedExpenseRoom
+        ? `Room ${selectedExpenseRoom.roomNumber} — ${selectedExpenseRoom.title}`
+        : "Property-Wide / General";
 
   const filtered = useMemo(() => {
     return expenses.filter((e) => {
@@ -196,7 +219,9 @@ export function AdminExpensesManager({
               onValueChange={(val) => setRoomFilter(val ?? "ALL")}
             >
               <SelectTrigger className="w-40">
-                <SelectValue placeholder="All Rooms" />
+                <SelectValue placeholder="All Rooms">
+                  {selectedRoomFilterLabel}
+                </SelectValue>
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="ALL">All Rooms</SelectItem>
@@ -346,7 +371,9 @@ export function AdminExpensesManager({
                   }}
                 >
                   <SelectTrigger className="w-full">
-                    <SelectValue />
+                    <SelectValue>
+                      {EXPENSE_METHOD_LABELS[method] ?? method}
+                    </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     {categories.map((c) => (
@@ -366,7 +393,9 @@ export function AdminExpensesManager({
                   }}
                 >
                   <SelectTrigger className="w-full">
-                    <SelectValue />
+                    <SelectValue>
+                      {EXPENSE_METHOD_LABELS[method] ?? method}
+                    </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="cash">Cash</SelectItem>
@@ -385,7 +414,7 @@ export function AdminExpensesManager({
                 onValueChange={(val) => setRoomId(val ?? "NONE")}
               >
                 <SelectTrigger className="w-full">
-                  <SelectValue />
+                  <SelectValue>{selectedExpenseRoomLabel}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="NONE">Property-Wide / General</SelectItem>

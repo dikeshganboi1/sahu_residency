@@ -42,6 +42,15 @@ const VISIT_BADGE: Record<VisitStatus, string> = {
   cancelled: "bg-status-overdue text-white",
 };
 
+const VISIT_STATUS_LABELS: Record<string, string> = {
+  ALL: "All Statuses",
+  requested: "Requested",
+  confirmed: "Confirmed",
+  rescheduled: "Rescheduled",
+  completed: "Completed",
+  cancelled: "Cancelled",
+};
+
 export function AdminVisitsManager({
   visits,
 }: {
@@ -106,7 +115,9 @@ export function AdminVisitsManager({
             onValueChange={(val) => setStatusFilter(val ?? "ALL")}
           >
             <SelectTrigger className="w-48">
-              <SelectValue placeholder="All Statuses" />
+              <SelectValue placeholder="All Statuses">
+                {VISIT_STATUS_LABELS[statusFilter] ?? "All Statuses"}
+              </SelectValue>
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="ALL">All Statuses</SelectItem>
@@ -206,7 +217,9 @@ export function AdminVisitsManager({
                 }}
               >
                 <SelectTrigger className="w-full">
-                  <SelectValue />
+                  <SelectValue>
+                    {VISIT_STATUS_LABELS[editStatus] ?? editStatus}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="requested">Requested</SelectItem>

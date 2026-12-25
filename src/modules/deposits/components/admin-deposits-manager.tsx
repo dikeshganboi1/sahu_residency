@@ -36,6 +36,14 @@ import type {
   TenancyDepositSummary,
 } from "../types";
 
+const DEPOSIT_METHOD_LABELS: Record<string, string> = {
+  cash: "Cash",
+  upi: "UPI",
+  bank_transfer: "Bank Transfer",
+  cheque: "Cheque",
+  adjustment: "Ledger Adjustment",
+};
+
 export function AdminDepositsManager({
   ledgers,
 }: {
@@ -291,7 +299,9 @@ export function AdminDepositsManager({
                 }}
               >
                 <SelectTrigger className="w-full">
-                  <SelectValue />
+                  <SelectValue>
+                    {DEPOSIT_METHOD_LABELS[method] ?? method}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="cash">Cash</SelectItem>

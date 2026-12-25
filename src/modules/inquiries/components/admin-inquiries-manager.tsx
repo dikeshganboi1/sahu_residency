@@ -45,6 +45,16 @@ const STATUS_BADGE: Record<InquiryStatus, string> = {
   closed: "bg-secondary text-secondary-foreground",
 };
 
+const INQUIRY_STATUS_LABELS: Record<string, string> = {
+  ALL: "All Statuses",
+  new: "New",
+  contacted: "Contacted",
+  visit_scheduled: "Visit Scheduled",
+  interested: "Interested",
+  converted: "Converted",
+  closed: "Closed",
+};
+
 export function AdminInquiriesManager({
   inquiries,
   rooms,
@@ -62,6 +72,14 @@ export function AdminInquiriesManager({
   const [editRoomId, setEditRoomId] = useState<string>("NONE");
   const [editNotes, setEditNotes] = useState("");
   const [error, setError] = useState<string | null>(null);
+
+  const selectedRoom = rooms.find((r) => r.id === editRoomId);
+  const selectedRoomLabel =
+    editRoomId === "NONE"
+      ? "No linked room"
+      : selectedRoom
+        ? `Room ${selectedRoom.roomNumber} — ${selectedRoom.title}`
+        : "No linked room";
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -123,7 +141,9 @@ export function AdminInquiriesManager({
             onValueChange={(val) => setStatusFilter(val ?? "ALL")}
           >
             <SelectTrigger className="w-48">
-              <SelectValue placeholder="All Statuses" />
+              <SelectValue placeholder="All Statuses">
+                {INQUIRY_STATUS_LABELS[statusFilter] ?? "All Statuses"}
+              </SelectValue>
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="ALL">All Statuses</SelectItem>
@@ -241,7 +261,9 @@ export function AdminInquiriesManager({
                 }}
               >
                 <SelectTrigger className="w-full">
-                  <SelectValue />
+                  <SelectValue>
+                    {INQUIRY_STATUS_LABELS[editStatus] ?? editStatus}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="new">New</SelectItem>
@@ -263,7 +285,7 @@ export function AdminInquiriesManager({
                 onValueChange={(val) => setEditRoomId(val ?? "NONE")}
               >
                 <SelectTrigger className="w-full">
-                  <SelectValue />
+                  <SelectValue>{selectedRoomLabel}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="NONE">No linked room</SelectItem>

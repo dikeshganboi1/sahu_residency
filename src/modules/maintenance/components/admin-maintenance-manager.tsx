@@ -50,6 +50,20 @@ const STATUS_BADGE: Record<MaintenanceStatus, string> = {
   cancelled: "bg-secondary text-secondary-foreground",
 };
 
+const PRIORITY_LABELS: Record<MaintenancePriority, string> = {
+  low: "Low",
+  medium: "Medium",
+  high: "High",
+  urgent: "Urgent",
+};
+
+const MAINTENANCE_STATUS_LABELS: Record<MaintenanceStatus, string> = {
+  open: "Open",
+  in_progress: "In Progress",
+  completed: "Completed",
+  cancelled: "Cancelled",
+};
+
 export function AdminMaintenanceManager({
   records,
   rooms,
@@ -70,6 +84,14 @@ export function AdminMaintenanceManager({
   const [costRupees, setCostRupees] = useState("");
   const [completedAt, setCompletedAt] = useState("");
   const [error, setError] = useState<string | null>(null);
+
+  const selectedRoom = rooms.find((r) => r.id === roomId);
+  const selectedRoomLabel =
+    roomId === "NONE"
+      ? "Property-Wide / Common"
+      : selectedRoom
+        ? `Room ${selectedRoom.roomNumber} — ${selectedRoom.title}`
+        : "Property-Wide / Common";
 
   function openNew() {
     setEditing(null);
@@ -232,7 +254,7 @@ export function AdminMaintenanceManager({
                 onValueChange={(val) => setRoomId(val ?? "NONE")}
               >
                 <SelectTrigger className="w-full">
-                  <SelectValue />
+                  <SelectValue>{selectedRoomLabel}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="NONE">Property-Wide / Common</SelectItem>
@@ -255,7 +277,7 @@ export function AdminMaintenanceManager({
                   }}
                 >
                   <SelectTrigger className="w-full">
-                    <SelectValue />
+                    <SelectValue>{PRIORITY_LABELS[priority]}</SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="low">Low</SelectItem>
@@ -274,7 +296,9 @@ export function AdminMaintenanceManager({
                   }}
                 >
                   <SelectTrigger className="w-full">
-                    <SelectValue />
+                    <SelectValue>
+                      {MAINTENANCE_STATUS_LABELS[status]}
+                    </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="open">Open</SelectItem>

@@ -71,6 +71,31 @@ const INVOICE_BADGE: Record<AdminRentInvoice["status"], string> = {
   void: "bg-secondary text-secondary-foreground",
 };
 
+const LINE_ITEM_LABELS: Record<InvoiceLineItemType, string> = {
+  base_rent: "Base Rent",
+  electricity_fixed: "Electricity (Fixed)",
+  electricity_meter: "Electricity (Meter)",
+  water: "Water",
+  maintenance: "Maintenance",
+  adjustment: "Adjustment",
+};
+
+const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
+  cash: "Cash",
+  upi: "UPI",
+  bank_transfer: "Bank Transfer",
+  cheque: "Cheque",
+  other: "Other",
+};
+
+const INVOICE_STATUS_LABELS: Record<string, string> = {
+  ALL: "All Statuses",
+  unpaid: "Unpaid",
+  partial: "Partial",
+  paid: "Paid",
+  void: "Void",
+};
+
 interface EditableLineItem {
   label: string;
   type: InvoiceLineItemType;
@@ -127,6 +152,31 @@ export function AdminBillingManager({
   const [voidingPayment, setVoidingPayment] = useState<AdminPayment | null>(
     null
   );
+
+  const dueByTenancy = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const inv of invoices) {
+      if (inv.status === "unpaid" || inv.status === "partial") {
+        map.set(
+          inv.tenancyId,
+          (map.get(inv.tenancyId) ?? 0) + inv.balancePaise
+        );
+      }
+    }
+    return map;
+  }, [invoices]);
+
+  function getTenancyLabel(t: AdminTenancy): string {
+    const due = dueByTenancy.get(t.id) ?? 0;
+    return due > 0
+      ? `Room ${t.roomNumber} — ${t.tenantName} (Due: ${formatPaiseToINR(due)})`
+      : `Room ${t.roomNumber} — ${t.tenantName}`;
+  }
+
+  const selectedPayTenancy = activeTenancies.find((t) => t.id === payTenancyId);
+  const selectedPayTenancyLabel = selectedPayTenancy
+    ? getTenancyLabel(selectedPayTenancy)
+    : "Select tenancy";
 
   const filteredInvoices = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -378,7 +428,9 @@ export function AdminBillingManager({
                 onValueChange={(val) => setStatusFilter(val ?? "ALL")}
               >
                 <SelectTrigger className="w-40">
-                  <SelectValue placeholder="All Statuses" />
+                  <SelectValue placeholder="All Statuses">
+                    {INVOICE_STATUS_LABELS[statusFilter] ?? "All Statuses"}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="ALL">All Statuses</SelectItem>
@@ -611,7 +663,7 @@ export function AdminBillingManager({
           if (!open) setEditingInvoice(null);
         }}
       >
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="sm:max-w-2xl w-full">
           <DialogHeader>
             <DialogTitle className="font-heading">
               Edit Charges — Room {editingInvoice?.roomNumber} (
@@ -624,7 +676,7 @@ export function AdminBillingManager({
           <form onSubmit={handleSaveLineItems} className="space-y-4">
             <div className="space-y-2">
               {editItems.map((item, idx) => (
-                <div key={idx} className="grid gap-2 sm:grid-cols-12">
+                <div key={idx} className="grid grid-cols-1 gap-2 sm:grid-cols-12">
                   <Input
                     className="sm:col-span-5"
                     placeholder="Label"
@@ -649,7 +701,9 @@ export function AdminBillingManager({
                       }}
                     >
                       <SelectTrigger className="w-full">
-                        <SelectValue />
+                        <SelectValue>
+                          {LINE_ITEM_LABELS[item.type]}
+                        </SelectValue>
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="base_rent">Base Rent</SelectItem>
@@ -713,7 +767,7 @@ export function AdminBillingManager({
               <p className="text-xs font-semibold text-foreground">
                 Electricity Meter Helper
               </p>
-              <div className="grid gap-2 sm:grid-cols-4">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-4">
                 <Input
                   type="number"
                   placeholder="Prev Reading"
@@ -772,12 +826,14 @@ export function AdminBillingManager({
                 }}
               >
                 <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Select tenancy" />
+                  <SelectValue placeholder="Select tenancy">
+                    {selectedPayTenancyLabel}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {activeTenancies.map((t) => (
                     <SelectItem key={t.id} value={t.id}>
-                      Room {t.roomNumber} — {t.tenantName}
+                      {getTenancyLabel(t)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -819,7 +875,9 @@ export function AdminBillingManager({
                   }}
                 >
                   <SelectTrigger className="w-full">
-                    <SelectValue />
+                    <SelectValue>
+                      {PAYMENT_METHOD_LABELS[payMethod]}
+                    </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="cash">Cash</SelectItem>
