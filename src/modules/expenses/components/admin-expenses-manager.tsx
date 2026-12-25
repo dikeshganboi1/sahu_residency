@@ -123,6 +123,11 @@ export function AdminExpensesManager({
       });
     } else {
       const formData = new FormData(event.currentTarget);
+      const file = formData.get("file");
+      if (file instanceof File && file.size > 4 * 1024 * 1024) {
+        setError("Receipt attachment must be 4 MB or smaller for upload.");
+        return;
+      }
       formData.set("category", category);
       formData.set("method", method);
       formData.set("roomId", roomId === "NONE" ? "" : roomId);

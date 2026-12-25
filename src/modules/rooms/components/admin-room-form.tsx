@@ -133,6 +133,11 @@ export function AdminRoomForm({ room }: { room?: AdminRoom }) {
     setImageError(null);
 
     const formData = new FormData(event.currentTarget);
+    const file = formData.get("file");
+    if (file instanceof File && file.size > 4 * 1024 * 1024) {
+      setImageError("Image must be 4 MB or smaller for upload.");
+      return;
+    }
     const formEl = event.currentTarget;
 
     startTransition(async () => {
@@ -419,7 +424,7 @@ export function AdminRoomForm({ room }: { room?: AdminRoom }) {
           <CardHeader>
             <CardTitle className="font-heading text-xl">Room Photos</CardTitle>
             <CardDescription>
-              Upload JPEG, PNG, or WebP photos (max 5 MB) via Cloudinary.
+              Upload JPEG, PNG, or WebP photos (max 4 MB) via Cloudinary.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">

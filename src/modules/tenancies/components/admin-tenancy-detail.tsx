@@ -106,6 +106,11 @@ export function AdminTenancyDetail({ tenancy }: { tenancy: AdminTenancy }) {
     event.preventDefault();
     setAgreementError(null);
     const formData = new FormData(event.currentTarget);
+    const file = formData.get("file");
+    if (file instanceof File && file.size > 4 * 1024 * 1024) {
+      setAgreementError("Agreement file must be 4 MB or smaller for upload.");
+      return;
+    }
     const formEl = event.currentTarget;
 
     startTransition(async () => {

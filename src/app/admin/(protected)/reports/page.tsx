@@ -1,12 +1,15 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
 import { getCurrentIstYear } from "@/lib/date-ist";
 import { getFinancialReport } from "@/modules/reports/admin-queries";
 import { AdminReportsView } from "@/modules/reports/components/admin-reports-view";
 
-export default async function AdminReportsPage({
+async function ReportsContent({
   searchParams,
 }: {
   searchParams: Promise<{ year?: string }>;
 }) {
+  await connection();
   const { year } = await searchParams;
   const currentYear = Number(getCurrentIstYear());
   const years = [
@@ -17,6 +20,14 @@ export default async function AdminReportsPage({
 
   const report = await getFinancialReport(year);
 
+  return <AdminReportsView report={report} years={years} />;
+}
+
+export default function AdminReportsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ year?: string }>;
+}) {
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       <div>
@@ -29,7 +40,13 @@ export default async function AdminReportsPage({
         </p>
       </div>
 
-      <AdminReportsView report={report} years={years} />
+      <Suspense
+        fallback={
+          <div className="h-64 rounded-xl border border-border bg-card" />
+        }
+      >
+        <ReportsContent searchParams={searchParams} />
+      </Suspense>
     </div>
   );
 }

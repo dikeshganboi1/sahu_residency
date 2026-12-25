@@ -131,6 +131,11 @@ export function AdminContentManager({
     event.preventDefault();
     setGalleryError(null);
     const formData = new FormData(event.currentTarget);
+    const file = formData.get("file");
+    if (file instanceof File && file.size > 4 * 1024 * 1024) {
+      setGalleryError("Photo must be 4 MB or smaller for upload.");
+      return;
+    }
     formData.set("category", galleryCategory);
     const formEl = event.currentTarget;
 
@@ -338,7 +343,7 @@ export function AdminContentManager({
               Property Gallery Photos
             </CardTitle>
             <CardDescription>
-              Upload real property photographs (JPEG, PNG, WebP, max 5 MB)
+              Upload real property photographs (JPEG, PNG, WebP, max 4 MB)
               categorized for the public /gallery page.
             </CardDescription>
           </CardHeader>

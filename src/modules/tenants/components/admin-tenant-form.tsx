@@ -93,6 +93,11 @@ export function AdminTenantForm({ tenant }: { tenant?: AdminTenant }) {
     if (!tenant) return;
     setDocError(null);
     const formData = new FormData(event.currentTarget);
+    const file = formData.get("file");
+    if (file instanceof File && file.size > 4 * 1024 * 1024) {
+      setDocError("Document must be 4 MB or smaller for upload.");
+      return;
+    }
     const formEl = event.currentTarget;
 
     startTransition(async () => {
@@ -245,7 +250,7 @@ export function AdminTenantForm({ tenant }: { tenant?: AdminTenant }) {
                 Private ID &amp; Verification Documents
               </CardTitle>
               <CardDescription>
-                Stored in private S3/R2 storage (PDF, JPEG, PNG, WebP, max 5
+                Stored in private S3/R2 storage (PDF, JPEG, PNG, WebP, max 4
                 MB). Accessed only via short-lived signed URLs.
               </CardDescription>
             </CardHeader>
