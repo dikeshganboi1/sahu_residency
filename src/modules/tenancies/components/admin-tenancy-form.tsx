@@ -41,6 +41,17 @@ export function AdminTenancyForm({
 
   const [roomId, setRoomId] = useState(availableRooms[0]?.id ?? "");
   const [tenantId, setTenantId] = useState(activeTenants[0]?.id ?? "");
+
+  const selectedRoom = availableRooms.find((r) => r.id === roomId);
+  const selectedTenant = activeTenants.find((t) => t.id === tenantId);
+
+  const selectedRoomLabel = selectedRoom
+    ? `Room ${selectedRoom.roomNumber} — ${selectedRoom.title} (${selectedRoom.availabilityStatus.replace(/_/g, " ")})`
+    : "Select a room";
+
+  const selectedTenantLabel = selectedTenant
+    ? `${selectedTenant.fullName} (${selectedTenant.phone})`
+    : "Select a tenant";
   const [startDate, setStartDate] = useState("");
   const [expectedEndDate, setExpectedEndDate] = useState("");
   const [agreedRentRupees, setAgreedRentRupees] = useState(
@@ -113,12 +124,14 @@ export function AdminTenancyForm({
               <Label>Room *</Label>
               <Select value={roomId} onValueChange={handleRoomChange}>
                 <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Select a room" />
+                  <SelectValue placeholder="Select a room">
+                    {selectedRoomLabel}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {availableRooms.map((r) => (
                     <SelectItem key={r.id} value={r.id}>
-                      Room {r.roomNumber} — {r.title} ({r.availabilityStatus})
+                      Room {r.roomNumber} — {r.title} ({r.availabilityStatus.replace(/_/g, " ")})
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -134,7 +147,9 @@ export function AdminTenancyForm({
                 }}
               >
                 <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Select a tenant" />
+                  <SelectValue placeholder="Select a tenant">
+                    {selectedTenantLabel}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {activeTenants.map((t) => (

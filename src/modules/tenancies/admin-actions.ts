@@ -85,10 +85,8 @@ export async function createTenancyAction(
 
   try {
     await dbSession.withTransaction(async () => {
-      const [room, tenant] = await Promise.all([
-        RoomModel.findById(d.roomId).session(dbSession),
-        TenantModel.findById(d.tenantId).session(dbSession),
-      ]);
+      const room = await RoomModel.findById(d.roomId).session(dbSession);
+      const tenant = await TenantModel.findById(d.tenantId).session(dbSession);
 
       if (!room || room.isArchived) {
         throw new Error("Selected room does not exist or is archived.");
