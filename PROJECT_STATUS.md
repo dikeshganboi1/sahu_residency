@@ -1,0 +1,82 @@
+# Sahu Residency — Project Status
+
+## Locked Architecture
+- **Business:** Sahu Residency — Owner-operated monthly residential rental property at New Medical College Area, Behind Ahuja Garej, Near Gupta Kirana, By Pass Road, Chandrapur, Maharashtra, India.
+- **Architecture:** Modular Monolith in a single Next.js App Router application (`src/`).
+- **Two Interfaces Only:**
+  1. Public Website (`src/app/(public)/`)
+  2. Private Owner Admin Dashboard (`src/app/admin/`)
+- **Strict Exclusions:** No tenant portal, no customer login/signup/OTP, no online payment gateway/Razorpay, no third-party listings, no microservices.
+- **Data Policy:** All unconfirmed business details (`phone`, `whatsapp`, `email`, `pinCode`, `mapCoordinates`, room counts, prices, facilities, photos) remain `null` / configurable.
+- **Planned Database (Phase 4):** MongoDB Atlas + Mongoose (not installed or configured in Phase 1).
+- **Brand Theme (Modern PropTech):**
+  - Primary: `#0F172A` (Deep Slate)
+  - Accent / CTA: `#2563EB` (Royal Blue)
+  - Backgrounds: `#FFFFFF` (Card/Surface), `#F8FAFC` (Page Background)
+  - Borders / Muted: `#E2E8F0` (Borders), `#475569` (Secondary Text)
+  - Status Colors: `#16A34A` (Available/Paid), `#D97706` (Pending/Due Soon), `#DC2626` (Overdue/Maintenance)
+  - Fonts: `Plus Jakarta Sans` (`--font-heading`) + `Inter` (`--font-sans`)
+
+## Phase Progress
+- **Phase 1 — Project Foundation:** Complete
+  - Initialized Next.js App Router with React, TypeScript (`strict: true`), Tailwind CSS, ESLint, and `src/` directory.
+  - Configured `Plus_Jakarta_Sans` (`--font-heading`) and `Inter` (`--font-sans`) in `src/app/layout.tsx`.
+  - Configured Modern PropTech design tokens in `src/app/globals.css`.
+  - Initialized `shadcn/ui` and installed base components (`button`, `card`, `badge`, `input`, `separator`) and `lucide-react`.
+  - Created modular monolith directory structure (`src/app/(public)/`, `src/app/admin/`, `src/components/ui/`, `src/components/shared/`, `src/modules/*`, `src/lib/`, `src/config/site.ts`).
+  - Created minimal foundation verification page at `src/app/(public)/page.tsx`.
+- **Phase 2 — Public Website:** Complete
+  - Installed `shadcn/ui` primitives: `label`, `textarea`, `sheet`, `accordion`.
+  - Upgraded `src/components/shared/site-header.tsx` into a sticky responsive navbar with mobile `Sheet` drawer and `Schedule a Visit` CTA.
+  - Created `src/components/shared/site-footer.tsx` and `src/app/(public)/layout.tsx` with confirmed Chandrapur address and conditional contact rendering.
+  - Built public pages with unique SEO metadata and zero fabricated data:
+    - `src/app/(public)/page.tsx` (Homepage)
+    - `src/app/(public)/about/page.tsx` (About)
+    - `src/app/(public)/gallery/page.tsx` + `gallery-view.tsx` (Gallery with category filters & empty state)
+    - `src/app/(public)/faq/page.tsx` (FAQs with `Accordion` & pending owner confirmation state)
+    - `src/app/(public)/contact/page.tsx` + `contact-forms.tsx` (Contact & Location with General Inquiry and Property Visit Request forms)
+- **Phase 3 — Rental Room Discovery:** Complete
+  - Added `src/lib/format.ts` with integer-arithmetic `formatPaiseToINR(paise)`.
+  - Added `src/modules/rooms/types.ts` (`PublicRoom`, strictly excluding tenant/tenancy fields) and `src/modules/rooms/public-queries.ts` (`getPublishedRooms`, `getPublishedRoomBySlug`).
+  - Installed `shadcn/ui` `select` primitive and built `src/modules/rooms/components/room-status-badge.tsx`, `room-card.tsx`, `room-filters.tsx` (renders filters only when 4+ rooms exist), and `room-gallery.tsx`.
+  - Created `src/app/(public)/rooms/page.tsx` (with honest empty state & SEO metadata), `src/app/(public)/rooms/[slug]/page.tsx` (with `generateMetadata`, `notFound()`, sticky inquiry action card, conditional Call/WhatsApp buttons), and `src/app/(public)/rooms/[slug]/not-found.tsx`.
+  - Connected `?room=<slug>` context to `src/app/(public)/contact/page.tsx` and `contact-forms.tsx`.
+- **Phase 4 — Database Foundation & Admin Authentication:** Complete
+  - Added `.env.example` (`MONGODB_URI`, `JWT_SECRET`, `ADMIN_SEED_EMAIL`, `ADMIN_SEED_PASSWORD`) and verified `.env*` is ignored in `.gitignore`.
+  - Installed `mongoose`, `zod`, `bcryptjs`, `jose`, `@types/bcryptjs`, and `tsx`.
+  - Created serverless-safe MongoDB connection singleton (`src/lib/db/connect.ts`).
+  - Implemented 14 Mongoose schemas in `src/lib/db/models/` with integer paise currency fields, partial unique index on active tenancies (`{ roomId: 1 }` where `status: "active"`), and compound unique index on `{ tenancyId: 1, billingMonth: 1 }` for rent invoices.
+  - Implemented admin-only authentication (`src/lib/auth/password.ts`, `jwt.ts`, `session.ts`), Next.js 16 route protection (`src/proxy.ts`), `/api/admin/auth/login`, `/api/admin/auth/logout`, `/admin/login`, and server-enforced protected `/admin` shell (`src/app/admin/(protected)/layout.tsx`, `src/components/shared/admin-shell.tsx`) with `noindex, nofollow` metadata.
+  - Created idempotent `src/scripts/seed-admin.ts` (`npm run seed:admin`).
+- **Phase 5 — Admin Dashboard & Property Management:** Complete
+  - Added `cloudinary` + `shadcn/ui` `table`, `dialog`, `switch`, `tabs`; configured `next.config.ts` for `res.cloudinary.com` and `.env.example` with Cloudinary keys.
+  - Created `src/lib/media/cloudinary.ts` (signed server-side upload/delete, JPEG/PNG/WebP, max 5 MB) and `src/lib/audit.ts` (`recordAuditLog`).
+  - Built Admin Room Management (`/admin/rooms`, `/admin/rooms/new`, `/admin/rooms/[id]/edit`) with `src/modules/rooms/admin-actions.ts` and `admin-queries.ts` (rupee-to-paise conversion, Zod validation, audit logs, Cloudinary room photos).
+  - Built Website Content, Property Gallery & FAQ Management (`/admin/content`) and Business Settings (`/admin/settings`) in `src/modules/settings/`.
+  - Wired public website (`rooms/public-queries.ts`, `settings/public-queries.ts`) to MongoDB with graceful fallback to `src/config/site.ts` and `revalidatePath()` on admin mutations.
+  - Upgraded `/admin` overview with live database-derived room counts.
+- **Phase 6 — Tenant & Tenancy Management:** Complete
+  - Added `@aws-sdk/client-s3` and `@aws-sdk/s3-request-presigner`; updated `.env.example` with private storage variables.
+  - Created `src/lib/media/private-storage.ts` (PDF/JPEG/PNG/WebP, max 5 MB, 5-minute signed URLs) and protected `/api/admin/documents/download` route.
+  - Built Tenant Management (`src/modules/tenants/`, `/admin/tenants`, `/admin/tenants/new`, `/admin/tenants/[id]`) with private document upload/download/delete, tenancy history, and active-tenancy archive guard.
+  - Built Tenancy Management (`src/modules/tenancies/`, `/admin/tenancies`, `/admin/tenancies/new`, `/admin/tenancies/[id]`) with MongoDB multi-document transactions for move-in (room marked `occupied`, overlapping active tenancies blocked) and move-out (room marked `available` or `under_maintenance`), plus renew/extend and agreement uploads.
+  - Upgraded `/admin` overview with live Active Tenancies and Upcoming Vacancies (30 days, `Asia/Kolkata`).
+- **Phase 7 — Rent & Financial Management:** Complete
+  - Added `pdf-lib` and `src/lib/date-ist.ts` (`Asia/Kolkata` billing month, due date, and date formatting).
+  - Built Monthly Rent Invoices & Offline Payments (`src/modules/billing/`, `/admin/billing`) with bulk/single invoice generation, configurable line items & meter helper, void invoice, atomic MongoDB transaction payment recording (incrementing `Settings.receiptSequence`), partial/advance allocation, and transactional payment voiding.
+  - Built server-side A4 PDF rent receipt generator (`src/lib/pdf/rent-receipt.ts`) and protected `/api/admin/receipts/[paymentId]/pdf` route (inline/download + VOIDED watermark + WhatsApp share link).
+  - Built Security Deposit Management (`src/modules/deposits/`, `/admin/deposits`) with collection, deduction, and refund transactions separated from rental income.
+  - Updated `/admin` overview with live IST financial stats (Expected Monthly Rent, Collected Monthly Rent, Outstanding Rent, Security Deposits Held).
+- **Phase 8 — Business Operations:** Complete
+  - Added `recharts` and `src/lib/rate-limit.ts` (IP rate limiter + honeypot spam protection).
+  - Created `POST /api/public/inquiries` (`status: "new"`) and `POST /api/public/visits` (`status: "requested"`) and wired `src/app/(public)/contact/contact-forms.tsx`.
+  - Built Inquiry Management (`src/modules/inquiries/`, `/admin/inquiries`), Property Visit Management (`src/modules/visits/`, `/admin/visits`), Expense Management (`src/modules/expenses/`, `/admin/expenses`), and Maintenance Management (`src/modules/maintenance/`, `/admin/maintenance`).
+  - Built Financial Reports (`src/modules/reports/`, `/admin/reports`) with Recharts visualization, Print Report, and protected CSV export (`/api/admin/reports/export`), plus Audit Logs Viewer (`/admin/audit-logs`).
+  - Completed `/admin` overview with Monthly Expenses, New Inquiries, Upcoming Confirmed Visits, and a 6-month Collected Rent vs. Expenses Recharts chart.
+- **Phase 9 — Production Readiness (Final Phase):** Complete
+  - Added `NEXT_PUBLIC_SITE_URL` to `.env.example`, `src/app/robots.ts`, `src/app/sitemap.ts`, `ApartmentComplex` JSON-LD on `/`, and Open Graph + canonical metadata in `src/app/layout.tsx`.
+  - Added security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`) in `next.config.ts` and audited all `/api/admin/**` routes and `admin-actions.ts` / `admin-queries.ts` for session enforcement.
+  - Added admin-only MongoDB JSON backup export (`GET /api/admin/backup/export`) and UI button in `/admin/settings`.
+  - Installed `vitest`, configured `vitest.config.ts` (`npm test`), and added unit tests in `src/tests/` (`format.test.ts`, `date-ist.test.ts`, `rate-limit.test.ts`, `password.test.ts`).
+  - Updated `README.md` with setup, verification, and Vercel deployment checklist.
+- **Project Status:** All 9 phases complete and production-ready.
